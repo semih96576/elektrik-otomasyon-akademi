@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EEM Pro Akademi</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <style>
+    /* ─── ANA NAV ─── */
+    .main-nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+      background: rgba(5, 11, 20, 0.97);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      display: flex; align-items: center; gap: 6px;
+      padding: 8px 20px; flex-wrap: wrap;
+    }
+    .main-nav .logo {
+      color: #3b82f6; font-weight: 800; font-size: 1.1rem;
+      margin-right: 12px; white-space: nowrap; text-decoration: none;
+    }
+    .main-tab {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: #94a3b8;
+      padding: 6px 14px; border-radius: 8px;
+      cursor: pointer; font-size: 0.82rem; font-weight: 600;
+      transition: all 0.2s; white-space: nowrap;
+    }
+    .main-tab:hover { background: rgba(59,130,246,0.15); color: #60a5fa; }
+    .main-tab.active { background: #3b82f6; color: #fff; border-color: #3b82f6; }
+    .main-tab.tab-pano { border-color: rgba(16,185,129,0.4); color: #34d399; }
+    .main-tab.tab-pano.active { background: #10b981; border-color: #10b981; color: #fff; }
+    .main-tab.tab-gunluk { border-color: rgba(245,158,11,0.4); color: #fbbf24; }
+    .main-tab.tab-gunluk.active { background: #f59e0b; border-color: #f59e0b; color: #fff; }
+    .main-tab.tab-cpp { border-color: rgba(139,92,246,0.4); color: #a78bfa; }
+    .main-tab.tab-cpp.active { background: #8b5cf6; border-color: #8b5cf6; color: #fff; }
+
+    /* ─── C++ SAYFA ─── */
+    #page-cpp { max-width:1180px; margin:0 auto; padding:28px 20px; font-family:'Outfit','Segoe UI',sans-serif; color:#f8fafc; }
+    .cpp-hero { background:linear-gradient(135deg,rgba(139,92,246,.12),rgba(59,130,246,.08));
+      border:1px solid rgba(139,92,246,.25); border-radius:18px; padding:32px;
+      text-align:center; margin-bottom:28px; }
+    .cpp-hero h1 { font-size:2rem; background:linear-gradient(90deg,#a78bfa,#60a5fa); -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent; margin:0 0 10px; }
+    .cpp-hero p { color:#94a3b8; line-height:1.7; max-width:680px; margin:0 auto 16px; }
+
+    /* Stats satiri */
+    .cpp-stats { display:flex; gap:16px; justify-content:center; flex-wrap:wrap; margin-top:16px; }
+    .cpp-stat { background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1);
+      border-radius:10px; padding:10px 20px; text-align:center; }
+    .cpp-stat-n { font-size:1.4rem; font-weight:800; color:#a78bfa; }
+    .cpp-stat-l { font-size:.75rem; color:#64748b; }
+
+    /* Arama + filtre */
+    .cpp-toolbar { display:flex; gap:12px; margin-bottom:22px; flex-wrap:wrap; align-items:center; }
+    .cpp-search { flex:1; min-width:200px; background:rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.12); border-radius:10px; padding:9px 16px;
+      color:#f1f5f9; font-size:.9rem; outline:none; }
+    .cpp-search:focus { border-color:#8b5cf6; }
+    .cpp-search::placeholder { color:#4b5563; }
+    .cpp-filter { background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.12);
+      border-radius:10px; padding:9px 14px; color:#94a3b8; font-size:.85rem; cursor:pointer; }
+    .cpp-filter:hover { border-color:#8b5cf6; color:#a78bfa; }
+    .cpp-filter.active { background:#8b5cf622; border-color:#8b5cf6; color:#a78bfa; }
+
+    /* İlerleme barı */
+    .cpp-prog-wrap { background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08);
+      border-radius:10px; padding:12px 18px; margin-bottom:22px; }
+    .cpp-prog-bar-bg { background:rgba(255,255,255,.08); border-radius:8px; height:8px; margin-top:6px; }
+    .cpp-prog-bar { height:8px; border-radius:8px;
+      background:linear-gradient(90deg,#8b5cf6,#3b82f6); transition:width .5s; }
+    .cpp-prog-text { color:#94a3b8; font-size:.82rem; }
+
+    /* ─── C++ MODAL ─── */
+    #cppModalOverlay { position:fixed; inset:0; background:rgba(0,0,0,.9); z-index:600;
+      display:flex; align-items:center; justify-content:center;
+      padding:16px; backdrop-filter:blur(6px); }
+    #cppModalOverlay.hidden { display:none !important; }
+    #cppModal { background:#0a0f1a; border:1px solid rgba(255,255,255,.1);
+      border-top:3px solid #8b5cf6; border-radius:20px;
+      width:100%; max-width:1060px; max-height:92vh;
+      overflow-y:auto; position:relative; display:flex; flex-direction:column; }
+
+    /* Modal iç yapısı */
+    .cpp-modal-top { padding:24px 28px 0; border-bottom:1px solid rgba(255,255,255,.07); }
+    .cpp-modal-meta { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:10px; }
+    .cpp-mod-badge { font-size:.75rem; font-weight:700; padding:3px 12px; border-radius:20px;
+      background:rgba(139,92,246,.15); color:#a78bfa; border:1px solid rgba(139,92,246,.3); }
+    .cpp-pos-badge { font-size:.72rem; color:#64748b; }
+    .cpp-modal-title { font-size:1.3rem; color:#f1f5f9; font-weight:700; margin:0 0 10px; }
+
+    /* Etiket satiri */
+    .cpp-tags-row { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+
+    /* Kart bilgileri */
+    .cpp-info-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:16px 28px; }
+    @media(max-width:640px) { .cpp-info-grid { grid-template-columns:1fr; } }
+    .cpp-info-card { background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.08);
+      border-radius:12px; padding:14px 16px; }
+    .cpp-info-label { font-size:.72rem; color:#64748b; text-transform:uppercase;
+      letter-spacing:.05em; margin-bottom:6px; }
+    .cpp-info-value { font-size:.88rem; color:#e2e8f0; line-height:1.5; }
+
+    /* Sekmeler */
+    .cpp-tabs { display:flex; gap:6px; padding:0 28px; border-bottom:1px solid rgba(255,255,255,.07);
+      flex-wrap:wrap; }
+    .cpp-tab { padding:9px 18px; border:none; background:none; color:#64748b;
+      font-size:.82rem; font-weight:600; cursor:pointer; border-bottom:2px solid transparent;
+      transition:all .2s; white-space:nowrap; }
+    .cpp-tab:hover { color:#a78bfa; }
+    .cpp-tab.active { color:#a78bfa; border-bottom-color:#8b5cf6; }
+
+    /* Sekme icerikleri */
+    .cpp-tab-content { padding:20px 28px 28px; }
+    .cpp-tab-content h2 { font-size:1.1rem; color:#f59e0b; margin:0 0 12px; }
+    .cpp-tab-content h3 { font-size:.95rem; color:#60a5fa; margin:14px 0 6px; }
+    .cpp-tab-content p { color:#e2e8f0; line-height:1.7; margin:6px 0; }
+    .cpp-tab-content ul { color:#e2e8f0; line-height:1.8; padding-left:20px; }
+    .cpp-tab-content pre { background:#000; padding:14px; border-radius:8px;
+      overflow-x:auto; margin:10px 0; border:1px solid #1e293b; }
+    .cpp-tab-content code { color:#a78bfa; font-family:'JetBrains Mono',monospace; font-size:.85rem; }
+    .cpp-tab-content table { width:100%; border-collapse:collapse; margin:10px 0; font-size:.85rem; }
+    .cpp-tab-content th { background:rgba(59,130,246,.15); color:#60a5fa; padding:8px 10px;
+      border:1px solid #1e293b; text-align:left; }
+    .cpp-tab-content td { padding:7px 10px; border:1px solid #1e293b; color:#e2e8f0; }
+
+    /* Schema */
+    .cpp-schema-wrap { display:flex; justify-content:center; padding:10px 0; }
+    .cpp-schema-wrap svg { max-width:100%; border-radius:12px; }
+
+    /* Kullanim alanlari */
+    .cpp-uses-list { display:flex; flex-direction:column; gap:8px; }
+
+    /* Kod editoru */
+    .cpp-code-editor { width:100%; height:160px; background:#000; color:#10b981;
+      font-family:'JetBrains Mono',monospace; padding:14px;
+      border:1px solid rgba(255,255,255,.1); border-radius:8px;
+      resize:vertical; font-size:.88rem; margin-bottom:10px; box-sizing:border-box; }
+    .cpp-code-editor:focus { outline:none; border-color:#8b5cf6; }
+    .cpp-code-btn { background:#8b5cf6; color:#fff; border:none; padding:9px 22px;
+      border-radius:8px; font-size:.88rem; font-weight:600; cursor:pointer; margin-right:8px; }
+    .cpp-code-btn:hover { background:#7c3aed; }
+
+    /* Feedback */
+    .cpp-feedback { margin-top:10px; padding:10px 14px; border-radius:8px; font-size:.88rem; display:none; }
+    .cpp-feedback-ok { display:block; background:rgba(16,185,129,.1);
+      color:#34d399; border:1px solid #10b981; }
+    .cpp-feedback-err { display:block; background:rgba(239,68,68,.08);
+      color:#f87171; border:1px solid #ef4444; }
+
+    /* Quiz */
+    .cpp-quiz-q { font-size:1rem; font-weight:600; color:#f1f5f9; margin-bottom:14px; }
+    .cpp-quiz-opt { background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.1);
+      padding:12px 16px; border-radius:8px; cursor:pointer; transition:all .2s; font-size:.88rem; color:#e2e8f0; margin-bottom:8px; }
+    .cpp-quiz-opt:hover { background:rgba(139,92,246,.1); border-color:#8b5cf6; }
+    .cpp-quiz-opt.correct { background:rgba(16,185,129,.15); border-color:#10b981; color:#34d399; }
+    .cpp-quiz-opt.wrong { background:rgba(239,68,68,.1); border-color:#ef4444; color:#f87171; }
+
+    /* Modal alt kismi */
+    .cpp-modal-footer { display:flex; justify-content:space-between; align-items:center;
+      padding:14px 28px; border-top:1px solid rgba(255,255,255,.07); }
+    .cpp-done-btn { padding:9px 24px; border:none; border-radius:8px;
+      font-size:.88rem; font-weight:700; cursor:pointer; transition:all .2s; }
+    .cpp-close-btn { background:rgba(255,255,255,.08); color:#94a3b8; border:none;
+      padding:9px 20px; border-radius:8px; cursor:pointer; font-size:.88rem; }
+    .cpp-close-btn:hover { background:rgba(255,255,255,.14); color:#fff; }
+    .main-nav .progress-container { margin-left: auto; }
+
+    /* ─── SAYFA BÖLÜMLERI ─── */
+    .page-section { display: none; }
+    .page-section.active { display: block; }
+    body { padding-top: 54px; }
+
+    /* ─── AKADEMİ HEADER ─── */
+    header { display: none; }
+    #page-akademi main { margin-top: 0; }
+
+    /* ─── GÜNLÜK DERSLER ─── */
+    #page-gunluk {
+      max-width: 1100px; margin: 0 auto; padding: 30px 20px;
+      font-family: 'Outfit', 'Segoe UI', sans-serif;
+      color: #f8fafc;
+    }
+    .gl-hero {
+      background: rgba(13,22,38,0.85);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px; padding: 30px;
+      text-align: center; margin-bottom: 30px;
+      backdrop-filter: blur(16px);
+    }
+    .gl-hero h1 { font-size: 1.9rem; color: #f59e0b; margin-bottom: 10px; }
+    .gl-hero p { color: #94a3b8; line-height: 1.6; max-width: 700px; margin: 0 auto; }
+    .gl-day-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 18px; margin-bottom: 30px;
+    }
+    .gl-day-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 14px; padding: 22px;
+      cursor: pointer; transition: all 0.3s;
+      text-align: center;
+    }
+    .gl-day-card:hover {
+      background: rgba(245,158,11,0.08);
+      border-color: #f59e0b;
+      transform: translateY(-4px);
+      box-shadow: 0 8px 25px rgba(245,158,11,0.15);
+    }
+    .gl-day-num {
+      background: #f59e0b; color: #000;
+      font-weight: 800; font-size: 0.8rem;
+      padding: 4px 12px; border-radius: 20px;
+      display: inline-block; margin-bottom: 10px;
+    }
+    .gl-day-lang {
+      font-size: 0.7rem; color: #f59e0b;
+      background: rgba(245,158,11,0.1);
+      border: 1px solid rgba(245,158,11,0.2);
+      padding: 2px 8px; border-radius: 10px;
+      display: inline-block; margin-bottom: 8px;
+    }
+    .gl-day-card h3 { font-size: 0.95rem; color: #f1f5f9; line-height: 1.4; }
+
+    /* Modal */
+    .gl-modal {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.88); z-index: 500;
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px; backdrop-filter: blur(5px);
+    }
+    .gl-modal.hidden { display: none !important; }
+    .gl-modal-box {
+      background: rgba(13,22,38,0.97);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 18px; padding: 40px;
+      max-width: 1600px; width: 95%;
+      height: 95vh; max-height: 95vh; overflow-y: auto;
+      position: relative;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+    }
+    .gl-modal-header {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 6px;
+    }
+    .gl-modal-header h2 { font-size: 1.3rem; color: #f59e0b; }
+    .gl-lang-badge {
+      font-size: 0.75rem; background: rgba(245,158,11,0.15);
+      color: #fbbf24; border: 1px solid rgba(245,158,11,0.3);
+      padding: 3px 10px; border-radius: 10px;
+    }
+    .gl-real-life {
+      background: rgba(16,185,129,0.08);
+      border-left: 4px solid #10b981;
+      padding: 12px 16px; border-radius: 0 8px 8px 0;
+      margin: 14px 0; font-size: 0.88rem; color: #d1fae5;
+    }
+    .gl-real-life strong { color: #34d399; display: block; margin-bottom: 4px; }
+    .gl-tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+    .gl-tab {
+      padding: 7px 18px; border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.1);
+      cursor: pointer; font-size: 0.82rem; font-weight: 600;
+      background: rgba(255,255,255,0.05); color: #94a3b8;
+      transition: all 0.2s;
+    }
+    .gl-tab.active { background: #f59e0b; color: #000; border-color: #f59e0b; }
+    .gl-theory { font-size: 0.95rem; line-height: 1.75; color: #e2e8f0; }
+    .gl-theory h3 { font-size: 1.1rem; color: #f59e0b; margin: 16px 0 8px; }
+    .gl-theory h4 { font-size: 0.95rem; color: #94a3b8; margin: 12px 0 6px; }
+    .gl-theory code {
+      background: rgba(0,0,0,0.5); padding: 2px 6px;
+      border-radius: 4px; color: #f59e0b;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .gl-theory pre {
+      background: #000; padding: 14px; border-radius: 8px;
+      overflow-x: auto; margin: 10px 0;
+    }
+    .gl-theory pre code { background: none; color: #a78bfa; }
+    .gl-theory ul, .gl-theory ol { padding-left: 20px; margin: 8px 0; }
+    .gl-theory li { margin-bottom: 5px; }
+    .gl-practice { margin-top: 0; }
+    .gl-practice-inst {
+      color: #94a3b8; font-size: 0.9rem;
+      margin-bottom: 10px; line-height: 1.5;
+    }
+    .gl-code-editor {
+      width: 100%; height: 140px;
+      background: #000; color: #10b981;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 14px; border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px; resize: vertical; font-size: 0.95rem;
+      margin-bottom: 12px;
+    }
+    .gl-code-editor:focus { outline: none; border-color: #f59e0b; }
+    .gl-quiz-q { font-size: 1rem; font-weight: 600; color: #f1f5f9; margin-bottom: 12px; }
+    .gl-quiz-opts { display: flex; flex-direction: column; gap: 8px; }
+    .gl-quiz-opt {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 13px 16px; border-radius: 8px;
+      cursor: pointer; transition: all 0.2s; font-size: 0.88rem;
+    }
+    .gl-quiz-opt:hover { background: rgba(245,158,11,0.1); border-color: #f59e0b; }
+    .gl-quiz-opt.correct { background: rgba(16,185,129,0.15); border-color: #10b981; color: #34d399; }
+    .gl-quiz-opt.wrong { background: rgba(239,68,68,0.12); border-color: #ef4444; color: #f87171; }
+    .gl-feedback {
+      margin-top: 14px; padding: 12px 16px;
+      border-radius: 8px; font-weight: 600;
+      display: none; font-size: 0.9rem;
+    }
+    .gl-feedback.success {
+      display: block; background: rgba(16,185,129,0.1);
+      color: #34d399; border: 1px solid #10b981;
+    }
+    .gl-feedback.error {
+      display: block; background: rgba(239,68,68,0.08);
+      color: #f87171; border: 1px solid #ef4444;
+    }
+    .gl-btn {
+      padding: 10px 22px; border-radius: 8px;
+      border: none; font-size: 0.9rem; font-weight: 600;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .gl-btn-amber { background: #f59e0b; color: #000; }
+    .gl-btn-amber:hover { background: #d97706; }
+    .gl-btn-close {
+      position: absolute; top: 16px; right: 20px;
+      background: none; border: none; color: #94a3b8;
+      font-size: 1.4rem; cursor: pointer;
+    }
+    .gl-btn-close:hover { color: #fff; }
+    .gl-split { display: flex; gap: 28px; flex-wrap: wrap; }
+    .gl-left { flex: 1; min-width: 280px; border-right: 1px solid rgba(255,255,255,0.08); padding-right: 24px; }
+    .gl-right { flex: 1; min-width: 280px; }
+
+    /* ─── PANO iframe ─── */
+    #page-pano { height: calc(100vh - 54px); }
+    .pano-iframe {
+      width: 100%; height: 100%;
+      border: none; display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══════════════════════ ANA NAVİGASYON ═══════════════════════ -->
+  <nav class="main-nav">
+    <span class="logo">⚡ EEM Pro Akademi</span>
+
+    <button class="main-tab active" id="tab-akademi" onclick="showPage('akademi')">📚 60-Gün Akademi</button>
+    <button class="main-tab tab-gunluk" id="tab-gunluk" onclick="showPage('gunluk')">📖 Günlük Dersler</button>
+    <button class="main-tab tab-cpp"    id="tab-cpp"   onclick="showPage('cpp')">⚡ C++ 60 Gün</button>
+    <button class="main-tab tab-pano" id="tab-pano" onclick="openPano()">🔌 Pano Eğitimi</button>
+
+    <div class="progress-container" id="progressContainer">
+      <div class="progress-text">Gelişim: <span id="currentProgress">1</span> / 60 Gün</div>
+      <button id="btnReset" class="btn-outline">Sıfırla</button>
+    </div>
+  </nav>
+
+  <!-- ═══════════════════════ SAYFA 1: 30-GÜN AKADEMİ ═══════════════════════ -->
+  <div id="page-akademi" class="page-section active">
+    <main>
+      <div class="hero-section glass-panel">
+        <h1>60 Günlük Mühendislik Yolculuğu</h1>
+        <p>Atomdan Endüstri 4.0'a — Ohm kanunundan Modbus'a, Ladder'dan EPLAN'a, 8 modül 60 günde tam EEM uzmanı olun.</p>
+      </div>
+
+      <!-- Tekrar (Review) Ekranı -->
+      <div id="reviewScreen" class="glass-panel hidden">
+        <h2>🧠 Beyin Egzersizi: Geçmişi Hatırlayalım</h2>
+        <p>Yeni bir güne başlamadan önce eski bilgilerimizi tazeleyelim.</p>
+        <div id="reviewContent">
+          <h3 id="reviewQuestionText">Soru buraya gelecek...</h3>
+          <div id="reviewOptions" class="quiz-options"></div>
+        </div>
+        <div id="reviewFeedback" class="feedback"></div>
+        <div class="navigation-controls">
+          <button id="btnReviewNext" class="btn btn-success hidden">Yeni Derse Başla →</button>
+        </div>
+      </div>
+
+      <!-- Roadmap Ekranı -->
+      <div id="roadmapScreen" class="roadmap-container"></div>
+
+      <!-- Günlük Ders Modali -->
+      <div id="lessonModal" class="modal hidden">
+        <div class="modal-content glass-panel">
+          <button id="closeModal" class="btn-close">✖</button>
+          <div class="modal-split">
+            <div class="modal-theory">
+              <h2 id="lessonTitle">Gün 1: Başlık</h2>
+              <div class="real-life-box">
+                <strong>Endüstride Nerede Kullanılır?</strong>
+                <p id="lessonRealLife">Gerçek hayat senaryosu...</p>
+              </div>
+              <div id="lessonContent" class="modal-desc">Açıklama buraya gelecek...</div>
+            </div>
+            <div class="modal-practice">
+              <h3>💻 Sektör Pratiği</h3>
+              <div id="practiceQuiz" class="hidden">
+                <p id="lessonQuizQuestion">Soru buraya gelecek...</p>
+                <div id="lessonQuizOptions" class="quiz-options"></div>
+              </div>
+              <div id="practiceCode" class="hidden">
+                <p id="codeInstruction" class="instruction-text">Kod talimatı buraya gelecek...</p>
+                <textarea id="codeEditor" class="code-editor" spellcheck="false"></textarea>
+                <button id="btnRunCode" class="btn">Kodu Çalıştır / Kontrol Et</button>
+              </div>
+              <div id="lessonFeedback" class="feedback"></div>
+              <div class="navigation-controls">
+                <button id="btnFinishDay" class="btn btn-success hidden">Günü Tamamla ve İlerle →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ═══════════════════════ SAYFA 2: GÜNLÜK DERSLER ═══════════════════════ -->
+  <div id="page-gunluk" class="page-section">
+    <div class="gl-hero">
+      <h1>📖 Günlük Dersler</h1>
+      <p>Her günün C/C++, Python ve PLC temellerini detaylı teori, gerçek hayat örnekleri ve pratik alıştırmalarla öğrenin. Her ders bağımsız olarak çalışılabilir.</p>
+    </div>
+    <div class="gl-day-grid" id="glDayGrid"></div>
+
+    <!-- Günlük Ders Modali -->
+    <div class="gl-modal hidden" id="glModal">
+      <div class="gl-modal-box">
+        <button class="gl-btn-close" id="glModalClose">✖</button>
+        <div class="gl-modal-header">
+          <h2 id="glModalTitle"></h2>
+          <span class="gl-lang-badge" id="glModalLang"></span>
+        </div>
+        <div class="gl-real-life" id="glModalRealLife">
+          <strong>🏭 Gerçek Hayat Uygulaması</strong>
+          <span id="glRealLifeText"></span>
+        </div>
+        <div class="gl-tabs">
+          <button class="gl-tab active" onclick="glShowTab('theory')">📘 Teori</button>
+          <button class="gl-tab" onclick="glShowTab('code')">💻 Kod Pratiği</button>
+          <button class="gl-tab" onclick="glShowTab('quiz')">🧠 Quiz</button>
+        </div>
+        <div id="glTabTheory">
+          <div class="gl-theory" id="glTheoryContent"></div>
+        </div>
+        <div id="glTabCode" style="display:none">
+          <p class="gl-practice-inst" id="glCodeInst"></p>
+          <textarea class="gl-code-editor" id="glCodeEditor" spellcheck="false"></textarea>
+          <button class="gl-btn gl-btn-amber" onclick="glCheckCode()">Kodu Kontrol Et</button>
+          <div class="gl-feedback" id="glCodeFeedback"></div>
+        </div>
+        <div id="glTabQuiz" style="display:none">
+          <div class="gl-quiz-q" id="glQuizQ"></div>
+          <div class="gl-quiz-opts" id="glQuizOpts"></div>
+          <div class="gl-feedback" id="glQuizFeedback"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ SAYFA 3: C++ 60 GÜN ═══════════════════════ -->
+  <div id="page-cpp" class="page-section">
+    <div id="page-cpp-inner">
+
+      <!-- HERO -->
+      <div class="cpp-hero">
+        <h1>⚡ C++ 60 Günlük Müfredat</h1>
+        <p>Sıfırdan ileri seviyeye — değişken ve operatörden template, thread, design pattern ve mini veritabanı motoruna kadar tam C++ yetkinliği. Her ders formül, şema, kullanım alanı, quiz ve kod pratiği içerir.</p>
+        <div class="cpp-stats">
+          <div class="cpp-stat"><div class="cpp-stat-n">60</div><div class="cpp-stat-l">Ders</div></div>
+          <div class="cpp-stat"><div class="cpp-stat-n">6</div><div class="cpp-stat-l">Modül</div></div>
+          <div class="cpp-stat"><div class="cpp-stat-n">60+</div><div class="cpp-stat-l">SVG Şema</div></div>
+          <div class="cpp-stat"><div class="cpp-stat-n">60+</div><div class="cpp-stat-l">Quiz</div></div>
+          <div class="cpp-stat"><div class="cpp-stat-n">60+</div><div class="cpp-stat-l">Kod Pratiği</div></div>
+        </div>
+      </div>
+
+      <!-- İLERLEME BARI -->
+      <div class="cpp-prog-wrap">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span class="cpp-prog-text" id="cppProgressText">0 / 60 gün tamamlandı</span>
+          <button onclick="if(confirm('Tüm ilerleme sıfırlansın mı?')){localStorage.removeItem('cpp_completed');location.reload();}"
+            style="background:none;border:1px solid rgba(239,68,68,.3);color:#f87171;padding:4px 12px;border-radius:6px;cursor:pointer;font-size:.75rem">Sıfırla</button>
+        </div>
+        <div class="cpp-prog-bar-bg"><div class="cpp-prog-bar" id="cppProgressBar" style="width:0%"></div></div>
+      </div>
+
+      <!-- ARAMA + FİLTRE -->
+      <div class="cpp-toolbar">
+        <input class="cpp-search" id="cppSearch" type="text" placeholder="🔍  Konu, etiket veya amaç ara..." oninput="cppSearch(this.value)">
+        <button class="cpp-filter active" data-mod="0" onclick="cppSetFilter(this,0)">Tümü</button>
+        <button class="cpp-filter" data-mod="1" onclick="cppSetFilter(this,1)">Mod 1 — Temel</button>
+        <button class="cpp-filter" data-mod="2" onclick="cppSetFilter(this,2)">Mod 2 — Bellek</button>
+        <button class="cpp-filter" data-mod="3" onclick="cppSetFilter(this,3)">Mod 3 — OOP</button>
+        <button class="cpp-filter" data-mod="4" onclick="cppSetFilter(this,4)">Mod 4 — STL</button>
+        <button class="cpp-filter" data-mod="5" onclick="cppSetFilter(this,5)">Mod 5 — İleri</button>
+        <button class="cpp-filter" data-mod="6" onclick="cppSetFilter(this,6)">Mod 6 — Proje</button>
+      </div>
+
+      <!-- DERS GRID -->
+      <div id="cppDayGrid"></div>
+    </div>
+
+    <!-- ════════ C++ MODAL ════════ -->
+    <div id="cppModalOverlay" class="hidden">
+      <div id="cppModal">
+
+        <!-- ÜST BAŞLIK -->
+        <div class="cpp-modal-top">
+          <button id="cppModalClose" class="gl-btn-close" style="position:absolute;top:14px;right:18px">✖</button>
+          <div class="cpp-modal-meta">
+            <span class="cpp-mod-badge" id="cppModalMod">Modül 1</span>
+            <span class="cpp-pos-badge" id="cppModalPos"></span>
+          </div>
+          <div class="cpp-modal-title" id="cppModalTitle"></div>
+          <div class="cpp-tags-row" id="cppModalTags"></div>
+        </div>
+
+        <!-- AMAC + FORMUL -->
+        <div class="cpp-info-grid">
+          <div class="cpp-info-card">
+            <div class="cpp-info-label">🎯 Amaç</div>
+            <div class="cpp-info-value" id="cppModalPurpose"></div>
+          </div>
+          <div class="cpp-info-card" style="background:rgba(139,92,246,.06);border-color:rgba(139,92,246,.2)">
+            <div class="cpp-info-label" style="color:#8b5cf6">📐 Formül / Sözdizimi</div>
+            <div id="cppModalFormula"></div>
+          </div>
+        </div>
+
+        <!-- SEKMELER -->
+        <div class="cpp-tabs">
+          <button class="cpp-tab active" data-tab="theory"  onclick="cppShowTab('theory')">📘 Teori</button>
+          <button class="cpp-tab"        data-tab="schema"  onclick="cppShowTab('schema')">🔷 Şema</button>
+          <button class="cpp-tab"        data-tab="uses"    onclick="cppShowTab('uses')">🏭 Kullanım</button>
+          <button class="cpp-tab"        data-tab="code"    onclick="cppShowTab('code')">💻 Kod Pratiği</button>
+          <button class="cpp-tab"        data-tab="quiz"    onclick="cppShowTab('quiz')">🧠 Quiz</button>
+        </div>
+
+        <!-- TEORİ -->
+        <div class="cpp-tab-content" id="cppTab_theory">
+          <div id="cppModalTheory"></div>
+        </div>
+
+        <!-- ŞEMA -->
+        <div class="cpp-tab-content" id="cppTab_schema" style="display:none">
+          <div class="cpp-schema-wrap" id="cppModalSchema"></div>
+        </div>
+
+        <!-- KULLANIM ALANLARI -->
+        <div class="cpp-tab-content" id="cppTab_uses" style="display:none">
+          <h3 style="color:#f59e0b;margin:0 0 14px">🏭 Nerede ve Ne Amaçla Kullanılır?</h3>
+          <div class="cpp-uses-list" id="cppModalUses"></div>
+        </div>
+
+        <!-- KOD PRATİĞİ -->
+        <div class="cpp-tab-content" id="cppTab_code" style="display:none">
+          <div style="color:#94a3b8;font-size:.9rem;margin-bottom:10px" id="cppCodeInst"></div>
+          <textarea class="cpp-code-editor" id="cppCodeEditor" spellcheck="false"></textarea>
+          <button class="cpp-code-btn" onclick="cppCheckCode()">▶ Kodu Kontrol Et</button>
+          <div class="cpp-feedback" id="cppCodeFeedback"></div>
+        </div>
+
+        <!-- QUIZ -->
+        <div class="cpp-tab-content" id="cppTab_quiz" style="display:none">
+          <div class="cpp-quiz-q" id="cppQuizQ"></div>
+          <div id="cppQuizOpts"></div>
+          <div class="cpp-feedback" id="cppQuizFeedback"></div>
+        </div>
+
+        <!-- MODAL ALT KISIM -->
+        <div class="cpp-modal-footer">
+          <button class="cpp-done-btn" id="cppMarkDone"
+            style="background:#8b5cf6;color:#fff" onclick="cppMarkDone()">
+            ✓ Tamam olarak işaretle
+          </button>
+          <button class="cpp-close-btn" onclick="document.getElementById('cppModalOverlay').classList.add('hidden')">
+            Kapat
+          </button>
+        </div>
+
+      </div><!-- /cppModal -->
+    </div><!-- /cppModalOverlay -->
+
+  </div><!-- /page-cpp -->
+
+  <!-- ═══════════════════════ SAYFA 4: PANO EĞİTİMİ ═══════════════════════ -->
+  <div id="page-pano" class="page-section">
+    <div style="max-width:900px;margin:60px auto;padding:40px 24px;text-align:center;">
+      <div style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.25);border-radius:20px;padding:50px 40px;">
+        <div style="font-size:4rem;margin-bottom:20px;">🔌</div>
+        <h2 style="font-size:2rem;color:#34d399;margin-bottom:16px;">Elektrik Panosu Eğitim Platformu</h2>
+        <p style="color:#94a3b8;font-size:1.05rem;line-height:1.7;max-width:580px;margin:0 auto 30px;">
+          Jeneratör etiketi okuma, ComAp NT kontrolü, ENTES RGSR analizörü, Siemens PLC S7-1200,
+          pano otomasyon simülasyonu ve EEM İngilizce modüllerini içeren kapsamlı platform.
+        </p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:36px;text-align:left;">
+          <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:16px;">
+            <div style="color:#fbbf24;font-size:1.3rem;margin-bottom:8px;">⚡</div>
+            <div style="font-weight:700;margin-bottom:4px;">Temel Kavramlar</div>
+            <div style="color:#94a3b8;font-size:0.82rem;">Fazör diyagramı, güç üçgeni, gerilim-akım analizi</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:16px;">
+            <div style="color:#fbbf24;font-size:1.3rem;margin-bottom:8px;">🏷️</div>
+            <div style="font-weight:700;margin-bottom:4px;">Jeneratör Etiketi</div>
+            <div style="color:#94a3b8;font-size:0.82rem;">İnteraktif nameplate okuma simülasyonu</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:16px;">
+            <div style="color:#fbbf24;font-size:1.3rem;margin-bottom:8px;">🖥️</div>
+            <div style="font-weight:700;margin-bottom:4px;">ComAp NT / ENTES</div>
+            <div style="color:#94a3b8;font-size:0.82rem;">Panel simülasyonları ve parametre okuma</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:16px;">
+            <div style="color:#fbbf24;font-size:1.3rem;margin-bottom:8px;">🤖</div>
+            <div style="font-weight:700;margin-bottom:4px;">Siemens PLC S7-1200</div>
+            <div style="color:#94a3b8;font-size:0.82rem;">LAD programlama interaktif simülasyon</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:16px;">
+            <div style="color:#fbbf24;font-size:1.3rem;margin-bottom:8px;">🇬🇧</div>
+            <div style="font-weight:700;margin-bottom:4px;">EEM İngilizce</div>
+            <div style="color:#94a3b8;font-size:0.82rem;">30 günlük mesleki İngilizce kelime programı</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:16px;">
+            <div style="color:#fbbf24;font-size:1.3rem;margin-bottom:8px;">🏭</div>
+            <div style="font-weight:700;margin-bottom:4px;">Sistem Bütünü</div>
+            <div style="color:#94a3b8;font-size:0.82rem;">Tam endüstriyel güç sistemi mimarisi</div>
+          </div>
+        </div>
+        <button onclick="window.open('pano.html','_blank')"
+          style="background:#10b981;color:#fff;border:none;padding:16px 48px;border-radius:12px;font-size:1.1rem;font-weight:700;cursor:pointer;transition:all 0.2s;display:inline-flex;align-items:center;gap:10px;"
+          onmouseover="this.style.background='#059669'" onmouseout="this.style.background='#10b981'">
+          🚀 Pano Eğitim Platformunu Aç
+        </button>
+        <p style="color:#4b5563;font-size:0.8rem;margin-top:16px;">Yeni sekmede açılır — tüm özellikler tam çalışır durumda</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ SCRIPTS ═══════════════════════ -->
+  <script src="../data/akademi/akademi_data.js"></script>
+  <script src="../data/akademi/data.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <!-- C++ 60-Gün Müfredatı -->
+  <script src="../data/cpp/cpp_data_1.js"></script>
+  <script src="../data/cpp/cpp_data_2.js"></script>
+  <script src="../data/cpp/cpp_data_3.js"></script>
+  <script src="../assets/js/cpp_engine.js"></script>
+
+  <script>
+
+// --- RANDOM QUIZ LOGIC ---
+document.getElementById('btnRandomQuiz').addEventListener('click', () => {
+    document.getElementById('randomQuizModal').classList.remove('hidden');
+    loadRandomQuestion();
+});
+
+function loadRandomQuestion() {
+    const optsDiv = document.getElementById('rqOptions');
+    optsDiv.innerHTML = '';
+    const fb = document.getElementById('rqFeedback');
+    fb.style.display = 'none';
+    document.getElementById('btnNextRq').style.display = 'none';
+    
+    // Gather all questions from data.js (curriculumData) and akademi_data.js (eemCurriculum)
+    let allQ = [];
+    
+    if (typeof eemCurriculum !== 'undefined') {
+        eemCurriculum.forEach(d => {
+            if (d.practice && d.practice.q) {
+                allQ.push({ q: d.practice.q, opts: d.practice.options, a: d.practice.a, src: 'Akademi: ' + d.title });
+            }
+        });
+    }
+    if (typeof curriculumData !== 'undefined') {
+        curriculumData.forEach(d => {
+            if (d.practice && d.practice.question) {
+                allQ.push({ q: d.practice.question, opts: d.practice.options, a: d.practice.correct, src: 'Günlük Dersler: ' + d.title });
+            }
+        });
+    }
+    
+    if (allQ.length === 0) {
+        document.getElementById('rqQuestion').textContent = 'Test edilecek soru bulunamadı.';
+        return;
+    }
+    
+    const rnd = allQ[Math.floor(Math.random() * allQ.length)];
+    document.getElementById('rqQuestion').innerHTML = `<span style="font-size:0.8rem; color:#60a5fa; display:block; margin-bottom:10px;">[${rnd.src}]</span>${rnd.q}`;
+    
+    rnd.opts.forEach((o, i) => {
+        let btn = document.createElement('button');
+        btn.textContent = o;
+        btn.style.cssText = 'width:100%; max-width:500px; padding:15px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:8px; color:#e2e8f0; cursor:pointer; font-size:1.05rem; transition:all 0.2s; text-align:left;';
+        btn.onmouseover = () => btn.style.background = 'rgba(245,158,11,0.1)';
+        btn.onmouseout = () => btn.style.background = 'rgba(255,255,255,0.05)';
+        btn.onclick = () => checkRqAnswer(btn, i, rnd.a);
+        optsDiv.appendChild(btn);
+    });
+}
+
+function checkRqAnswer(btn, sel, correct) {
+    const fb = document.getElementById('rqFeedback');
+    document.querySelectorAll('#rqOptions button').forEach(b => {
+        b.disabled = true;
+        b.style.pointerEvents = 'none';
+        b.style.opacity = '0.6';
+    });
+    
+    fb.style.display = 'block';
+    if(sel === correct) {
+        btn.style.background = 'rgba(16,185,129,0.2)';
+        btn.style.borderColor = '#10b981';
+        btn.style.color = '#34d399';
+        btn.innerHTML += ' ✔️ (Doğru)';
+        fb.style.background = 'rgba(16,185,129,0.1)';
+        fb.style.color = '#10b981';
+        fb.innerHTML = 'Mükemmel! Mühendislik pratiğinde doğru çözüm.';
+    } else {
+        btn.style.background = 'rgba(239,68,68,0.2)';
+        btn.style.borderColor = '#ef4444';
+        btn.style.color = '#f87171';
+        btn.innerHTML += ' ✖️ (Yanlış)';
+        
+        let cBtn = document.querySelectorAll('#rqOptions button')[correct];
+        if(cBtn){
+            cBtn.style.background = 'rgba(16,185,129,0.2)';
+            cBtn.style.borderColor = '#10b981';
+            cBtn.style.color = '#34d399';
+        }
+        
+        fb.style.background = 'rgba(239,68,68,0.1)';
+        fb.style.color = '#ef4444';
+        fb.innerHTML = 'Dikkat! Sahada bu bilgi çok kritik. Karşıya işaretlenen doğru seçeneği incele.';
+    }
+    
+    document.getElementById('btnNextRq').style.display = 'inline-block';
+    document.getElementById('btnNextRq').onclick = loadRandomQuestion;
+}
+
+    // ─── PANO AÇMA ───
+    function openPano() {
+      // Önce pano sayfasını göster (landing card)
+      showPage('pano');
+    }
+
+    // ─── ANA SEKME GEÇİŞİ ───
+    function showPage(page) {
+      document.getElementById('glModal').classList.add('hidden');
+      document.getElementById('lessonModal').classList.add('hidden');
+      document.getElementById('reviewScreen').classList.add('hidden');
+      document.getElementById('roadmapScreen').classList.remove('hidden');
+      const cppOv = document.getElementById('cppModalOverlay');
+      if (cppOv) cppOv.classList.add('hidden');
+
+      document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.main-tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('page-' + page).classList.add('active');
+      document.getElementById('tab-' + page).classList.add('active');
+      const prog = document.getElementById('progressContainer');
+      prog.style.display = (page === 'akademi') ? 'flex' : 'none';
+
+      // C++ sayfasına ilk geçişte grid'i hazırla
+      if (page === 'cpp' && typeof initCppEngine === 'function') {
+        initCppEngine();
+      }
+    }
+
+    // ─── C++ MODUL FİLTRE ───
+    function cppSetFilter(btn, mod) {
+      document.querySelectorAll('.cpp-filter').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (typeof cppFilterModule === 'function') cppFilterModule(mod);
+    }
+
+    // ─── GÜNLÜK DERSLER MOTORU ───
+    let glCurrentDay = null;
+
+    function buildGlDayGrid() {
+
+var grid = document.getElementById('glDayGrid');
+if (!grid || typeof curriculumData === 'undefined') return;
+grid.innerHTML = '';
+curriculumData.forEach(day => {
+    const card = document.createElement('div');
+    card.className = 'gl-day-card';
+    card.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:15px;">
+            <div class="gl-day-num" style="background:#3b82f6; color:#fff; font-size:0.9rem; padding:6px 14px; border-radius:20px; box-shadow:0 4px 15px rgba(59,130,246,0.3);">GÜN ${day.day}</div>
+            <div style="font-size:1.8rem;">🔌</div>
+        </div>
+        <div class="gl-day-lang" style="background:rgba(16,185,129,0.15); color:#10b981; border:none; padding:4px 10px; font-weight:600;">${day.language}</div>
+        <h3 style="font-size:1.15rem; color:#f8fafc; font-weight:700; margin-top:15px; margin-bottom:10px; line-height:1.4;">${day.title.replace('Gün '+day.day+': ', '')}</h3>
+        <p style="color:#94a3b8; font-size:0.85rem; line-height:1.5;">${day.realLife ? day.realLife.substring(0,60)+'...' : 'Derinlemesine teorik pratik'}</p>
+    `;
+    card.onclick = () => openGlModal(day);
+    grid.appendChild(card);
+});
+
+}
+
+    function openGlModal(day) {
+      glCurrentDay = day;
+      document.getElementById('glModalTitle').textContent = day.title;
+      document.getElementById('glModalLang').textContent = day.language;
+      document.getElementById('glRealLifeText').textContent = day.realLife;
+      document.getElementById('glTheoryContent').innerHTML = day.theory;
+      document.getElementById('glCodeInst').textContent = day.practice.instruction;
+      document.getElementById('glCodeEditor').value = day.practice.initialCode;
+      document.getElementById('glCodeFeedback').className = 'gl-feedback';
+      document.getElementById('glCodeFeedback').textContent = '';
+      document.getElementById('glQuizFeedback').className = 'gl-feedback';
+      document.getElementById('glQuizFeedback').textContent = '';
+      buildGlQuiz(day.quiz);
+      glShowTab('theory');
+      document.getElementById('glModal').classList.remove('hidden');
+    }
+
+    function buildGlQuiz(quiz) {
+      const qEl = document.getElementById('glQuizQ');
+      const optsEl = document.getElementById('glQuizOpts');
+      qEl.textContent = quiz.question;
+      optsEl.innerHTML = '';
+      quiz.options.forEach((opt, idx) => {
+        const btn = document.createElement('div');
+        btn.className = 'gl-quiz-opt';
+        btn.textContent = opt;
+        btn.onclick = () => glCheckQuiz(idx, quiz.correctAnswer, btn, optsEl);
+        optsEl.appendChild(btn);
+      });
+    }
+
+    function glCheckQuiz(chosen, correct, btn, container) {
+      Array.from(container.children).forEach(c => { c.onclick = null; c.classList.remove('correct','wrong'); });
+      const fb = document.getElementById('glQuizFeedback');
+      if (chosen === correct) {
+        btn.classList.add('correct');
+        fb.className = 'gl-feedback success';
+        fb.textContent = '✅ Doğru! Tebrikler.';
+      } else {
+        btn.classList.add('wrong');
+        container.children[correct].classList.add('correct');
+        fb.className = 'gl-feedback error';
+        fb.textContent = '❌ Yanlış. Doğru cevap yeşille işaretlendi.';
+      }
+    }
+
+    function glCheckCode() {
+      if (!glCurrentDay) return;
+      const userCode = document.getElementById('glCodeEditor').value;
+      const normalizedUser = userCode.replace(/\s+/g, '').toLowerCase();
+      let isCorrect = false;
+      glCurrentDay.practice.correctAnswers.forEach(ans => {
+        if (normalizedUser.includes(ans.replace(/\s+/g, '').toLowerCase())) isCorrect = true;
+      });
+      const fb = document.getElementById('glCodeFeedback');
+      if (isCorrect) {
+        fb.className = 'gl-feedback success';
+        fb.textContent = '✅ Doğru! Kodunuz geçerli bir cevap içeriyor.';
+      } else {
+        fb.className = 'gl-feedback error';
+        fb.textContent = '❌ Henüz doğru değil. İpucu: ' + glCurrentDay.practice.hint;
+      }
+    }
+
+    function glShowTab(tab) {
+      document.querySelectorAll('.gl-tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('glTabTheory').style.display = tab === 'theory' ? 'block' : 'none';
+      document.getElementById('glTabCode').style.display = tab === 'code' ? 'block' : 'none';
+      document.getElementById('glTabQuiz').style.display = tab === 'quiz' ? 'block' : 'none';
+      const idx = ['theory','code','quiz'].indexOf(tab);
+      document.querySelectorAll('.gl-tab')[idx].classList.add('active');
+    }
+
+    document.getElementById('glModalClose').addEventListener('click', () => {
+      document.getElementById('glModal').classList.add('hidden');
+    });
+
+    // Klavye ile ESC kapama
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.getElementById('glModal').classList.add('hidden');
+        document.getElementById('lessonModal').classList.add('hidden');
+      }
+    });
+
+    // Başlat
+    buildGlDayGrid();
+  </script>
+
+    <!-- RANDOM QUIZ FAB -->
+    <button id="btnRandomQuiz" style="position:fixed; bottom:30px; right:30px; background:#f59e0b; color:#111827; border:none; padding:15px 25px; border-radius:50px; font-weight:800; font-size:1.1rem; cursor:pointer; box-shadow:0 8px 30px rgba(245,158,11,0.4); z-index:9000; display:flex; align-items:center; gap:10px; transition:transform 0.3s; font-family:inherit;">
+        🧠 Sektör Pratiği (Rastgele Soru)
+    </button>
+
+    <!-- RANDOM QUIZ MODAL -->
+    <div id="randomQuizModal" class="modal hidden" style="z-index:9100;">
+        <div class="modal-content glass-panel" style="max-width:800px; height:auto; min-height:400px; max-height:90vh; text-align:center;">
+            <button onclick="document.getElementById('randomQuizModal').classList.add('hidden');" class="btn-close">✖</button>
+            <h2 style="color:#fbbf24; font-size:1.8rem; margin-bottom:10px;">Endüstriyel Bilgi Testi</h2>
+            <p style="color:#94a3b8; margin-bottom:30px;">Tüm modüllerdeki bilgilerinden rastgele bir soru.</p>
+            <div id="rqContent">
+                <h3 id="rqQuestion" style="font-size:1.3rem; margin-bottom:25px; color:#f8fafc;">Soru Yükleniyor...</h3>
+                <div id="rqOptions" style="display:flex; flex-direction:column; gap:12px; margin-bottom:20px; align-items:center;"></div>
+            </div>
+            <div id="rqFeedback" style="padding:15px; font-weight:bold; font-size:1.1rem; border-radius:8px; display:none; margin-bottom:20px;"></div>
+            <button id="btnNextRq" style="background:#10b981; color:#fff; border:none; padding:12px 30px; border-radius:8px; font-weight:700; cursor:pointer; font-size:1.1rem; display:none;">Yeni Soru Getir ⏩</button>
+        </div>
+    </div>
+
+</body>
+</html>
